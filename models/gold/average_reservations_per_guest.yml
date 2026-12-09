@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: average_reservations_per_guest
+    description: >-
+      Average reservation count across all Silver guests, including guests with
+      zero reservations. Each Silver reservation counts once for its primary guest,
+      regardless of status.
+    columns:
+      - name: average_reservations_per_guest
+        description: Mean reservation count across all guests.
+      - name: guest_count
+        description: Number of guests in the denominator.
+      - name: reservation_count
+        description: Number of reservations attributed to those guests.
+      - name: guests_without_reservations
+        description: Number of guests with no reservations attributed to them.

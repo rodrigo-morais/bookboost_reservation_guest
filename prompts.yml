@@ -102,3 +102,12 @@ prompts:
       Use 1 January 2026 to 31 July 2026 as the default period for `gold.top_guest_spend` when both dates are empty. Let me pass `start_date` and `end_date` when I want a different period. If I pass only one date, show an error.
 
       Update `README.md` to show where to run the Gold model with the default dates and how to pass a different period. Also show how to query `gold.top_guest_spend` in PostgreSQL after dbt builds it. Do not remove the other commands from the README.
+  - number: 20
+    text: |-
+      Now in the Gold layer, create `average_reservations_per_guest` to answer what is the average number of reservations per guest across the dataset.
+
+      Use `silver.guests` and `silver.reservations`. Count each reservation once for its primary guest and include all statuses.
+
+      Include guests with no reservations. Count them as zero when calculating the average.
+
+      Return the average, the total number of reservations, the total number of guests, and how many guests have no reservations.

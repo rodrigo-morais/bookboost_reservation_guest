@@ -69,3 +69,9 @@ docker compose run --rm dbt dbt build --select top_guest_spend --vars '{"start_d
 `gold.top_guest_spend` uses gross EUR amounts as a proxy for guest spend. It counts the full amount of each checked-out reservation whose arrival date falls within the period, including both endpoints. Reservations with a missing amount are excluded, and all tied leaders are returned.
 
 The table contains the result for the most recent period built. In Postico or another PostgreSQL client, query it with `select * from gold.top_guest_spend;`.
+
+## Find the average number of reservations per guest
+
+`gold.average_reservations_per_guest` counts each Silver reservation once for its primary guest, including all reservation statuses. The average includes every Silver guest, even those with no reservations.
+
+After building the models, query the result in Postico or another PostgreSQL client with `select * from gold.average_reservations_per_guest;`.
