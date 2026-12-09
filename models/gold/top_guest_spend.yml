@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: top_guest_spend
+    description: >-
+      Guest or tied guests with the highest gross reservation amount in EUR.
+      Includes checked-out stays arriving within the inclusive reporting period.
+      Reservations with a missing gross amount are excluded.

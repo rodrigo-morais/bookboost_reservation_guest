@@ -69,3 +69,36 @@ prompts:
       - Check the email format when the guest has an email. `NULL` is fine if the guest has no primary email.
 
       Keep the `unique` and `not_null` tests for `guest_uuid`. Make sure the new tests are included in the Docker image and run with `dbt build`.
+  - number: 16
+    text: |-
+      Now we need to create the `reservations` model as a table in Silver. Use full refresh every time dbt runs the model.
+
+      Before building it, confirm that each reservation has exactly one primary guest in `bronze.reservation_guests`.
+
+      From `bronze.reservations`, use `reservation_uuid`, `status`, `booked_on`, `arrival_date`, `departure_date`, `currency`, `total_gross_amount`, `total_net_amount`, and `room_type`.
+
+      If a reservation appears more than once, keep the row with the latest `updated_at`. The Silver table must have one row per `reservation_uuid`.
+
+      Join with `bronze.reservation_guests` by `reservation_uuid` and get `guest_uuid` from the row where `is_primary` is `true`.
+  - number: 17
+    text: |-
+      Add two tests for `silver.reservations`.
+
+      - `arrival_date` and `departure_date` must be present. Check that `departure_date` is after `arrival_date`.
+      - Check that `currency` is `EUR`.
+
+      Both tests must run with `dbt build` and fail the build if any reservation breaks these rules.
+  - number: 18
+    text: |-
+      Now in the Gold layer, create `top_guest_spend` to answer which guest has the highest total spend.
+
+      Use the Silver reservations and guests tables. Sum the gross amount in EUR for reservations with status `checked_out`. Use `arrival_date` to decide if the reservation is in the period, including both dates. Skip reservations with no gross amount.
+
+      Return the guest with the highest total spend and the number of reservations counted. If more than one guest has the same highest total, return all of them.
+
+      The dates will be passed as parameters.
+  - number: 19
+    text: |-
+      Use 1 January 2026 to 31 July 2026 as the default period for `gold.top_guest_spend` when both dates are empty. Let me pass `start_date` and `end_date` when I want a different period. If I pass only one date, show an error.
+
+      Update `README.md` to show where to run the Gold model with the default dates and how to pass a different period. Also show how to query `gold.top_guest_spend` in PostgreSQL after dbt builds it. Do not remove the other commands from the README.

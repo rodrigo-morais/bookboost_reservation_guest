@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: reservations
+    description: One row per reservation using its latest source version and primary guest.
+    columns:
+      - name: reservation_uuid
+        data_tests:
+          - not_null
+          - unique
+      - name: guest_uuid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('guests')
+                field: guest_uuid

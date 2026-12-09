@@ -14,7 +14,7 @@ Put the six source CSVs in `data/original/`. With Docker running, open a termina
 docker compose up
 ```
 
-Compose builds the dbt image, starts Postgres, and waits for it to be ready. The dbt container checks the project configuration with `dbt parse`, then loads the six CSVs from the read-only mount at `/input` into the Postgres `bronze` schema. The load replaces the six Bronze tables' contents in one transaction. After the load succeeds, `dbt build` creates the Silver models and runs their data tests.
+Compose builds the dbt image, starts Postgres, and waits for it to be ready. The dbt container checks the project configuration with `dbt parse`, then loads the six CSVs from the read-only mount at `/input` into the Postgres `bronze` schema. The load replaces the six Bronze tables' contents in one transaction. After the load succeeds, `dbt build` creates the Silver models, runs their data tests, and builds Gold for the default period.
 
 The dbt container prints the Bronze row counts and the dbt build results before exiting. Postgres stays running so you can query the tables.
 
@@ -48,10 +48,24 @@ docker compose run --rm dbt python scripts/reload_bronze.py /input
 
 ## Build the dbt models
 
-Once Bronze is loaded, run this from the project directory containing `compose.yaml` to build the Silver models and run their data tests. Use it after editing a model to rebuild Silver with the existing Bronze data.
+Once Bronze is loaded, run this from the project directory containing `compose.yaml` to build the Silver and Gold models and run their data tests. Use it after editing a model to rebuild with the existing Bronze data.
 
 ```sh
 docker compose run --rm dbt dbt build
 ```
 
 `silver.guests` rebuilds from the current Bronze tables on each dbt build. When several contacts are marked primary, it takes the one with the latest `created_at` and uses the contact UUID to break ties. The rebuild reflects guest and contact deletions from the current snapshot.
+
+`silver.reservations` also rebuilds on each dbt build. It keeps the row with the latest `updated_at` for each reservation ID and links it to the primary guest. dbt checks that reservation IDs are unique and that each primary guest exists in `silver.guests`.
+
+## Find the highest-spending guest
+
+The default period is 1 January through 31 July 2026. After building Silver, you can rerun the report from the project directory and pass both dates as dbt variables in `YYYY-MM-DD` format.
+
+```sh
+docker compose run --rm dbt dbt build --select top_guest_spend --vars '{"start_date":"2026-01-01","end_date":"2026-07-31"}'
+```
+
+`gold.top_guest_spend` uses gross EUR amounts as a proxy for guest spend. It counts the full amount of each checked-out reservation whose arrival date falls within the period, including both endpoints. Reservations with a missing amount are excluded, and all tied leaders are returned.
+
+The table contains the result for the most recent period built. In Postico or another PostgreSQL client, query it with `select * from gold.top_guest_spend;`.

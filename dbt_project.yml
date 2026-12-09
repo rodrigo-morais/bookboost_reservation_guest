@@ -3,3 +3,6 @@ version: 1.0.0
 config-version: 2
 profile: bookboost
 model-paths: ["models"]
+vars:
+  report_default_start_date: '2026-01-01'
+  report_default_end_date: '2026-07-31'
