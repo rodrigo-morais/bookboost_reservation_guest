@@ -1,0 +1,49 @@
+name: bookboost-take-home
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bookboost
+      POSTGRES_USER: bookboost
+      POSTGRES_PASSWORD: &local_password ${BOOKBOOST_POSTGRES_PASSWORD:-bookboost-local}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U bookboost -d bookboost"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    networks:
+      - local
+      - external
+
+  dbt:
+    image: bookboost-dbt:local
+    build: .
+    pull_policy: build
+    environment:
+      BOOKBOOST_POSTGRES_PASSWORD: *local_password
+    volumes:
+      - ./data/original:/input:ro
+    command:
+      - sh
+      - -ec
+      - |
+        dbt parse
+        exec python scripts/reload_bronze.py /input
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - local
+
+volumes:
+  postgres_data:
+
+networks:
+  local:
+    internal: true
+  external: {}

@@ -1,0 +1,13 @@
+bookboost:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: postgres
+      port: 5432
+      user: bookboost
+      password: "{{ env_var('BOOKBOOST_POSTGRES_PASSWORD', 'bookboost-local') }}"
+      dbname: bookboost
+      schema: silver
+      threads: 2
+      connect_timeout: 5

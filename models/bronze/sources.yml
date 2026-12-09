@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: bronze
+    description: Raw rows from the six input CSV files.
+    tables:
+      - name: properties
+        description: Hotel properties and their groups.
+      - name: guests
+        description: Guest profiles.
+      - name: guest_emails
+        description: Email records linked to guest profiles.
+      - name: guest_phones
+        description: Phone records linked to guest profiles.
+      - name: reservations
+        description: Reservation records, including dates, statuses, and amounts.
+      - name: reservation_guests
+        description: Links between reservations and guests.

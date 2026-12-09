@@ -1,0 +1,46 @@
+prompts:
+  - number: 1
+    text: |-
+      Create a Docker Compose file for a local project with dbt Core and Postgres. Use the latest stable version of dbt Core and a compatible version of `dbt-postgres`.
+
+      Add `dbt_project.yml` and use `bookboost` for both the project name and the profile. Create `profiles.yml` and configure the `bookboost` profile to connect to Postgres.
+
+      Create a `README.md` describing the project. Check the README.md in [https://github.com/BookboostAB/revised-data-engineering-technical-interview](https://github.com/BookboostAB/revised-data-engineering-technical-interview) to get the description. Add the commands to build the dbt image and check if dbt can read the configuration. Explain what each command does and where to run it.
+  - number: 2
+    text: |-
+      Walk me through your changes.
+  - number: 3
+    text: |-
+      The README.md is not good. You are describing it as an exercise. I want you to start by explaining what the project do for the business, what data we use, and what we will build.
+  - number: 4
+    text: |-
+      The dbt commands are not good. You must explain where, and why they must be executed.
+  - number: 5
+    text: |-
+      Continue the walkthrough your changes.
+  - number: 6
+    text: |-
+      One by one.
+      Step by step.
+      I want to know the file and snippet by snippet.
+  - number: 7
+    text: |-
+      Add an external network in compose.yml to access the Postgres database via Postico in my machine. Call it external.
+  - number: 8
+    text: |-
+      Rename the dbt source file from models/bronze/_sources.yml to models/bronze/sources.yml. Use the filename without the leading underscore.
+  - number: 9
+    text: |-
+      Remove the script and add a volume in Docker to read the CSV files.
+  - number: 10
+    text: |-
+      Add the new command to README.md explaining the where and why.
+
+      docker compose run --rm dbt python scripts/reload_bronze.py /input
+  - number: 11
+    text: |-
+      But I want a docker compose up that prepare the whole application.
+      Not call command by command
+  - number: 12
+    text: |-
+      Commit the changes in git.

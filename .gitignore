@@ -1,0 +1,8 @@
+.env
+.user.yml
+*.swp
+__pycache__/
+dbt_packages/
+logs/
+target/
+/data/original/
