@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: monthly_alos
+    description: >-
+      Average length of stay per arrival month for checked-out reservations.
+      Each reservation represents one room, and all its nights are assigned
+      to the arrival month.
+    columns:
+      - name: month
+        description: First day of the arrival month.
+      - name: room_nights
+        description: Sum of departure date minus arrival date for the bookings.
+      - name: booking_count
+        description: Number of checked-out bookings arriving in the month.
+      - name: alos
+        description: Room nights divided by booking count.

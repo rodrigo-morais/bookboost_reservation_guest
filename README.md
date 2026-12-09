@@ -75,3 +75,9 @@ The table contains the result for the most recent period built. In Postico or an
 `gold.average_reservations_per_guest` counts each Silver reservation once for its primary guest, including all reservation statuses. The average includes every Silver guest, even those with no reservations.
 
 After building the models, query the result in Postico or another PostgreSQL client with `select * from gold.average_reservations_per_guest;`.
+
+## Find the average length of stay per month
+
+`gold.monthly_alos` divides total room nights by checked-out bookings for each arrival month. The CSVs have no room count, so each reservation represents one room. Room nights are departure date minus arrival date, and the full stay belongs to the arrival month even when departure is in a later month.
+
+After building the models, query the result in PostgreSQL with `select * from gold.monthly_alos order by month;`.

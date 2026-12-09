@@ -111,3 +111,12 @@ prompts:
       Include guests with no reservations. Count them as zero when calculating the average.
 
       Return the average, the total number of reservations, the total number of guests, and how many guests have no reservations.
+  - number: 21
+    text: |-
+      Now in the Gold layer, create `monthly_alos` to answer what is the average length of stay per month.
+
+      Use `silver.reservations` and include only reservations with status `checked_out`. Use `arrival_date` to decide the month. If the stay goes into another month, count all the nights in the arrival month.
+
+      Use one room per reservation because we don’t have a room count. Calculate the nights as `departure_date - arrival_date`. Calculate ALOS by dividing the total room nights by the number of bookings.
+
+      Return one row per month with the month, room nights, booking count, and ALOS. Add to `README.md` how to query it in PostgreSQL.
