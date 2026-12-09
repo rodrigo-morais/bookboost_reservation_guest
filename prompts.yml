@@ -44,3 +44,28 @@ prompts:
   - number: 12
     text: |-
       Commit the changes in git.
+  - number: 13
+    text: |-
+      All columns are text in the tables in bronze.
+      We must fix the data types, they are wrong.
+
+      Not direct in the database, and for all tables.
+  - number: 14
+    text: |-
+      Now in silver layer we need to create the "guests" model as table.
+
+      It need to have the email and phone.
+
+      Form bronze layer use:
+
+      - guests table and use all columns but not "created_at" and "updated_at"
+      - get phone from column "phone_number" in table "guest_phones" when "is_primary" is "true"
+      - get email from column "email" in table "guest_emails" when "is_primary" is "true"
+  - number: 15
+    text: |-
+      Add two tests for `silver.guests`.
+
+      - Check that `date_of_birth` is not in the future.
+      - Check the email format when the guest has an email. `NULL` is fine if the guest has no primary email.
+
+      Keep the `unique` and `not_null` tests for `guest_uuid`. Make sure the new tests are included in the Docker image and run with `dbt build`.

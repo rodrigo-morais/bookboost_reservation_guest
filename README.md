@@ -14,9 +14,9 @@ Put the six source CSVs in `data/original/`. With Docker running, open a termina
 docker compose up
 ```
 
-Compose builds the dbt image, starts Postgres, and waits for it to be ready. The dbt container checks the project configuration with `dbt parse`, then loads the six CSVs from the read-only mount at `/input` into the Postgres `bronze` schema. The load replaces the six Bronze tables' contents in one transaction.
+Compose builds the dbt image, starts Postgres, and waits for it to be ready. The dbt container checks the project configuration with `dbt parse`, then loads the six CSVs from the read-only mount at `/input` into the Postgres `bronze` schema. The load replaces the six Bronze tables' contents in one transaction. After the load succeeds, `dbt build` creates the Silver models and runs their data tests.
 
-The dbt container prints the row count for each loaded table and exits. Postgres stays running so you can query the Bronze tables.
+The dbt container prints the Bronze row counts and the dbt build results before exiting. Postgres stays running so you can query the tables.
 
 ## Check the dbt configuration
 
@@ -40,6 +40,18 @@ Put the six source CSVs in `data/original/`. Docker Compose mounts that director
 
 To load the data separately from the full startup, run the load from a terminal in the project directory containing `compose.yaml`. This puts the raw data into the Postgres `bronze` schema so dbt can read its sources. Each run replaces the contents of all six Bronze tables in one transaction.
 
+The loader assigns PostgreSQL column types and upgrades older Bronze tables on reload. Audit timestamps use `timestamp without time zone` because the CSVs omit offsets. Blank values in typed columns load as SQL `NULL`. Phone numbers, codes, and external reservation IDs stay as text.
+
 ```sh
 docker compose run --rm dbt python scripts/reload_bronze.py /input
 ```
+
+## Build the dbt models
+
+Once Bronze is loaded, run this from the project directory containing `compose.yaml` to build the Silver models and run their data tests. Use it after editing a model to rebuild Silver with the existing Bronze data.
+
+```sh
+docker compose run --rm dbt dbt build
+```
+
+`silver.guests` rebuilds from the current Bronze tables on each dbt build. When several contacts are marked primary, it takes the one with the latest `created_at` and uses the contact UUID to break ties. The rebuild reflects guest and contact deletions from the current snapshot.

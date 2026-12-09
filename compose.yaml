@@ -33,7 +33,8 @@ services:
       - -ec
       - |
         dbt parse
-        exec python scripts/reload_bronze.py /input
+        python scripts/reload_bronze.py /input
+        exec dbt build
     depends_on:
       postgres:
         condition: service_healthy

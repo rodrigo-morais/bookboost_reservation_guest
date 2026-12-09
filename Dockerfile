@@ -11,6 +11,7 @@ RUN python -m pip install --no-cache-dir -r /tmp/bookboost-requirements.txt
 WORKDIR /workspace
 COPY dbt_project.yml profiles.yml ./
 COPY models/ models/
+COPY tests/ tests/
 COPY scripts/reload_bronze.py scripts/reload_bronze.py
 
 CMD ["dbt", "--help"]

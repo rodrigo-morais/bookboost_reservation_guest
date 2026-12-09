@@ -5,5 +5,7 @@
 !profiles.yml
 !models/
 !models/**
+!tests/
+!tests/*.sql
 !scripts/
 !scripts/reload_bronze.py

@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: guests
+    description: One row per guest with their latest primary email and phone number.
+    columns:
+      - name: guest_uuid
+        data_tests:
+          - not_null
+          - unique
