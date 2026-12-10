@@ -22,7 +22,9 @@ services:
 
   dbt:
     image: bookboost-dbt:local
-    build: .
+    build:
+      context: .
+      target: dbt
     pull_policy: build
     environment:
       BOOKBOOST_POSTGRES_PASSWORD: *local_password
@@ -40,6 +42,22 @@ services:
         condition: service_healthy
     networks:
       - local
+
+  dashboard:
+    image: bookboost-dashboard:local
+    build:
+      context: .
+      target: dashboard
+    pull_policy: build
+    environment:
+      BOOKBOOST_POSTGRES_PASSWORD: *local_password
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      dbt:
+        condition: service_completed_successfully
+    networks:
+      - external
 
 volumes:
   postgres_data:

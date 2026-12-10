@@ -136,3 +136,12 @@ prompts:
       Use dbt contracts and define the data type for every column in both models. Keep the existing dbt tests.
 
       Keep full refresh for both tables. Make sure dbt builds `guests` first and then `reservations` so the foreign key is created against the new guest table. Show me the command to rebuild both together.
+  - number: 24
+    text: |-
+      Add a local Streamlit dashboard to Docker Compose. I want to run `docker compose up` and have the dashboard start after dbt builds the models.
+
+      Show the highest-spending guest, average reservations per guest, average length of stay per month, and average lead time per month.
+
+      For the spend report, let me select a start date and an end date. When I click **Rebuild report**, pass those dates to dbt, rebuild only `gold.top_guest_spend`, and show the new result. Keep the current default dates.
+
+      Update `README.md` to explain where to run the command, how to open the dashboard, and how to rebuild the spend report.

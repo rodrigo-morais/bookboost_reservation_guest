@@ -18,6 +18,12 @@ Compose builds the dbt image, starts Postgres, and waits for it to be ready. The
 
 The dbt container prints the Bronze row counts and the dbt build results before exiting. Postgres stays running so you can query the tables.
 
+## Open the dashboard
+
+After `docker compose up` finishes building the models, open the [local dashboard](http://127.0.0.1:8501). It shows the highest-spending guests, the average reservations per guest, and monthly charts for average stay length and booking lead time.
+
+To change the spend period, select a start date and an end date and click **Rebuild report**. The dashboard rebuilds `gold.top_guest_spend` for that period and displays the result. The spend table stores the most recently built period. The other dashboard metrics use the full dataset.
+
 ## Check the dbt configuration
 
 With Docker running, open a terminal in the project directory that contains `compose.yaml` and `Dockerfile`.

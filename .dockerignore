@@ -11,3 +11,6 @@
 !tests/*.sql
 !scripts/
 !scripts/reload_bronze.py
+!dashboard/
+!dashboard/*.py
+!dashboard/requirements.txt
