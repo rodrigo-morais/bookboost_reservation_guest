@@ -129,3 +129,10 @@ prompts:
       Skip reservations with no `booked_on` or with `booked_on` after `arrival_date` when calculating lead time. Keep the ALOS calculation as it is.
 
       Return both metrics in the same row for each month. Show how many bookings were used for the lead-time average. Update `README.md` to show how to query the renamed model in PostgreSQL.
+  - number: 23
+    text: |-
+      Add a primary key on `reservation_uuid` in `silver.reservations`. Add a foreign key from `silver.reservations.guest_uuid` to `silver.guests.guest_uuid`. Make `guest_uuid` required in reservations and add a primary key to it in guests.
+
+      Use dbt contracts and define the data type for every column in both models. Keep the existing dbt tests.
+
+      Keep full refresh for both tables. Make sure dbt builds `guests` first and then `reservations` so the foreign key is created against the new guest table. Show me the command to rebuild both together.
