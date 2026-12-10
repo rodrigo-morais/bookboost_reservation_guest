@@ -120,3 +120,12 @@ prompts:
       Use one room per reservation because we don’t have a room count. Calculate the nights as `departure_date - arrival_date`. Calculate ALOS by dividing the total room nights by the number of bookings.
 
       Return one row per month with the month, room nights, booking count, and ALOS. Add to `README.md` how to query it in PostgreSQL.
+  - number: 22
+    text: |-
+      Add a new metric to the ALOS model to answer what is the average lead time per month. Rename `monthly_alos` to `monthly_reservation_metrics`.
+
+      Use the same `checked_out` reservations and group by arrival month. Calculate lead time in days as `arrival_date - booked_on`. If the booking was made on the arrival day, count it as zero.
+
+      Skip reservations with no `booked_on` or with `booked_on` after `arrival_date` when calculating lead time. Keep the ALOS calculation as it is.
+
+      Return both metrics in the same row for each month. Show how many bookings were used for the lead-time average. Update `README.md` to show how to query the renamed model in PostgreSQL.

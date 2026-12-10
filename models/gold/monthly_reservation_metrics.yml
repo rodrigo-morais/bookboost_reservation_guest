@@ -1,11 +1,11 @@
 version: 2
 
 models:
-  - name: monthly_alos
+  - name: monthly_reservation_metrics
     description: >-
-      Average length of stay per arrival month for checked-out reservations.
+      Average length of stay and booking lead time per arrival month for checked-out reservations.
       Each reservation represents one room, and all its nights are assigned
-      to the arrival month.
+      to the arrival month. Lead time uses bookings made on or before arrival.
     columns:
       - name: month
         description: First day of the arrival month.
@@ -15,3 +15,7 @@ models:
         description: Number of checked-out bookings arriving in the month.
       - name: alos
         description: Room nights divided by booking count.
+      - name: lead_time_booking_count
+        description: Number of bookings with a booking date on or before arrival.
+      - name: average_lead_time_days
+        description: Mean of arrival date minus booking date, including zero days for bookings made on arrival day.
