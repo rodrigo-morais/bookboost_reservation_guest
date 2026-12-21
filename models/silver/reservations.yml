@@ -3,12 +3,40 @@ version: 2
 models:
   - name: reservations
     description: One row per reservation using its latest source version and primary guest.
+    config:
+      contract:
+        enforced: true
     columns:
       - name: reservation_uuid
+        data_type: uuid
+        constraints:
+          - type: primary_key
         data_tests:
           - not_null
           - unique
+      - name: status
+        data_type: text
+      - name: booked_on
+        data_type: date
+      - name: arrival_date
+        data_type: date
+      - name: departure_date
+        data_type: date
+      - name: currency
+        data_type: text
+      - name: total_gross_amount
+        data_type: numeric
+      - name: total_net_amount
+        data_type: numeric
+      - name: room_type
+        data_type: text
       - name: guest_uuid
+        data_type: uuid
+        constraints:
+          - type: not_null
+          - type: foreign_key
+            to: ref('guests')
+            to_columns: [guest_uuid]
         data_tests:
           - not_null
           - relationships:

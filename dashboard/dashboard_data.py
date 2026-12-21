@@ -31,8 +31,8 @@ def read_gold():
         spend = cursor.fetchall()
 
         cursor.execute("""
-            select average_reservations_per_guest, guest_count,
-                   reservation_count, guests_without_reservations
+            select reservation_count,
+                   guest_count - guests_without_reservations as primary_guest_count
             from gold.average_reservations_per_guest
         """)
         bookings = cursor.fetchone()

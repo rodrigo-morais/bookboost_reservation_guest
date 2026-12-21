@@ -1,17 +1,17 @@
 prompts:
   - number: 1
     text: |-
-      Create a Docker Compose file for a local project with dbt Core and Postgres. Use the latest stable version of dbt Core and a compatible version of `dbt-postgres`.
+      Create a Docker Compose file to run dbt Core and Postgres locally. Use the latest stable dbt Core and a compatible version of dbt-postgres.
 
-      Add `dbt_project.yml` and use `bookboost` for both the project name and the profile. Create `profiles.yml` and configure the `bookboost` profile to connect to Postgres.
+      Add dbt_project.yml and profiles.yml. Use bookboost for the project and profile names, and configure the connection to Postgres.
 
-      Create a `README.md` describing the project. Check the README.md in [https://github.com/BookboostAB/revised-data-engineering-technical-interview](https://github.com/BookboostAB/revised-data-engineering-technical-interview) to get the description. Add the commands to build the dbt image and check if dbt can read the configuration. Explain what each command does and where to run it.
+      Add a README explaining what the project does. Use the README at https://github.com/BookboostAB/revised-data-engineering-technical-interview as context. Show me how to build the dbt image and check if dbt can read the config. Explain where to run each command and why.
   - number: 2
     text: |-
       Walk me through your changes.
   - number: 3
     text: |-
-      The README.md is not good. You are describing it as an exercise. I want you to start by explaining what the project do for the business, what data we use, and what we will build.
+      The README.md is not good. You are describing it as an exercise. I want you to start by explaining what the project does for the business, what data we use, and what we will build.
   - number: 4
     text: |-
       The dbt commands are not good. You must explain where, and why they must be executed.
@@ -104,22 +104,20 @@ prompts:
       Update `README.md` to show where to run the Gold model with the default dates and how to pass a different period. Also show how to query `gold.top_guest_spend` in PostgreSQL after dbt builds it. Do not remove the other commands from the README.
   - number: 20
     text: |-
-      Now in the Gold layer, create `average_reservations_per_guest` to answer what is the average number of reservations per guest across the dataset.
+      Now create `average_reservations_per_guest` in Gold. I want to see how many reservations a guest has on average.
 
-      Use `silver.guests` and `silver.reservations`. Count each reservation once for its primary guest and include all statuses.
+      Use `silver.guests` and `silver.reservations`. Count every reservation once for its primary guest, including cancelled reservations. If a guest has no reservations, count them as zero in the average.
 
-      Include guests with no reservations. Count them as zero when calculating the average.
-
-      Return the average, the total number of reservations, the total number of guests, and how many guests have no reservations.
+      Show me the average, the total reservations, the total guests, and how many guests have no reservations.
   - number: 21
     text: |-
-      Now in the Gold layer, create `monthly_alos` to answer what is the average length of stay per month.
+      Now create `monthly_alos` in Gold. I want to see the average length of stay per month.
 
-      Use `silver.reservations` and include only reservations with status `checked_out`. Use `arrival_date` to decide the month. If the stay goes into another month, count all the nights in the arrival month.
+      Use `silver.reservations`. Only count reservations that are checked out. Use the arrival date for the month. If the stay goes into the next month, count all the nights in the month the guest arrived.
 
-      Use one room per reservation because we don’t have a room count. Calculate the nights as `departure_date - arrival_date`. Calculate ALOS by dividing the total room nights by the number of bookings.
+      We don't have a room count, so use one room per reservation. Get the nights from `departure_date - arrival_date`. Divide the total nights by the number of bookings to get ALOS.
 
-      Return one row per month with the month, room nights, booking count, and ALOS. Add to `README.md` how to query it in PostgreSQL.
+      Show me one row per month with the month, room nights, number of bookings, and ALOS. Add the query to the README so I can run it in Postgres.
   - number: 22
     text: |-
       Add a new metric to the ALOS model to answer what is the average lead time per month. Rename `monthly_alos` to `monthly_reservation_metrics`.
@@ -145,3 +143,29 @@ prompts:
       For the spend report, let me select a start date and an end date. When I click **Rebuild report**, pass those dates to dbt, rebuild only `gold.top_guest_spend`, and show the new result. Keep the current default dates.
 
       Update `README.md` to explain where to run the command, how to open the dashboard, and how to rebuild the spend report.
+  - number: 25
+    text: |-
+      Improve the Streamlit dashboard. Right now it is all mixed together and hard to read.
+
+      Divide it into three panels:
+
+      - Highest-spending guest. Keep the dates, the rebuild button and the result together.
+      - Average reservations per guest. Give it its own panel so it's clear the dates only apply to the spend report.
+      - Monthly metrics. Keep the two charts together and put the table below them.
+
+      Add some space between the panels. Keep the calculations as they are.
+  - number: 26
+    text: |-
+      Add a primary key on `guest_uuid` in `silver.guests` and on `reservation_uuid` in `silver.reservations`. Make `guest_uuid` required in reservations and add the foreign key to `silver.guests.guest_uuid`.
+
+      Use dbt contracts and keep the tests we already have. Keep both tables on full refresh and build guests first. Add the command to the README so I can rebuild both together.
+
+      Add what we found in the raw data. We have 10,000 reservation rows and 9,990 different reservation IDs. Ten IDs appear twice, so keep the latest row. Each reservation has one primary guest and all of them exist in `guests`.
+
+      Add “What I would do next” to the README. Use my notes and improve the text.
+
+      - Incremental guests if rebuilds get slow. Guest, email and phone changes. Compare complete CSVs if needed.
+      - Incremental reservations as bookings grow. Snapshot Bronze reservations with the primary guest link. Rebuild changed bookings, remove bookings missing from a complete extract.
+      - Snapshots after each successful load for guest and reservation history.
+
+      Just ideas for the README for now.

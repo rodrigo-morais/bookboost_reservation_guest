@@ -3,8 +3,28 @@ version: 2
 models:
   - name: guests
     description: One row per guest with their latest primary email and phone number.
+    config:
+      contract:
+        enforced: true
     columns:
       - name: guest_uuid
+        data_type: uuid
+        constraints:
+          - type: primary_key
         data_tests:
           - not_null
           - unique
+      - name: first_name
+        data_type: text
+      - name: last_name
+        data_type: text
+      - name: date_of_birth
+        data_type: date
+      - name: language_code
+        data_type: text
+      - name: country_code
+        data_type: text
+      - name: email
+        data_type: text
+      - name: phone_number
+        data_type: text

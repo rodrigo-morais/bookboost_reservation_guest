@@ -6,3 +6,18 @@ models:
       Guest or tied guests with the highest gross reservation amount in EUR.
       Includes checked-out stays arriving within the inclusive reporting period.
       Reservations with a missing gross amount are excluded.
+    columns:
+      - name: start_date
+        description: First arrival date included in the reporting period.
+      - name: end_date
+        description: Last arrival date included in the reporting period.
+      - name: guest_uuid
+        description: Identifier of the primary guest credited with the reservation spend.
+      - name: first_name
+        description: Guest's first name from the Silver guests model.
+      - name: last_name
+        description: Guest's last name from the Silver guests model.
+      - name: total_spend_eur
+        description: Sum of gross reservation amounts in EUR for the guest within the reporting period.
+      - name: reservations_with_amount
+        description: Number of the guest's reservations included in the spend total.

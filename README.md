@@ -62,7 +62,13 @@ docker compose run --rm dbt dbt build
 
 `silver.guests` rebuilds from the current Bronze tables on each dbt build. When several contacts are marked primary, it takes the one with the latest `created_at` and uses the contact UUID to break ties. The rebuild reflects guest and contact deletions from the current snapshot.
 
-`silver.reservations` also rebuilds on each dbt build. It keeps the row with the latest `updated_at` for each reservation ID and links it to the primary guest. dbt checks that reservation IDs are unique and that each primary guest exists in `silver.guests`.
+The 10,000 source reservation rows contain 9,990 distinct reservation IDs. Ten IDs appear twice, each with a different `updated_at`, so `silver.reservations` keeps the latest row for each ID. Every distinct reservation has exactly one primary guest in `reservation_guests`, and all those guests exist in `guests`. This lets us attribute each booking and its spend to one guest.
+
+Postgres enforces the primary keys on `silver.guests.guest_uuid` and `silver.reservations.reservation_uuid`. The required `silver.reservations.guest_uuid` references the guest primary key. Rebuild the two tables together so dbt recreates the foreign key against the new guest table. From the project directory, with Bronze already loaded, use this command to rebuild Silver and run its tests.
+
+```sh
+docker compose run --rm dbt dbt build --full-refresh --select guests reservations
+```
 
 ## Find the highest-spending guest
 
@@ -78,7 +84,7 @@ The table contains the result for the most recent period built. In Postico or an
 
 ## Find the average number of reservations per guest
 
-`gold.average_reservations_per_guest` counts each Silver reservation once for its primary guest, including all reservation statuses. The average includes every Silver guest, even those with no reservations.
+`gold.average_reservations_per_guest` counts each Silver reservation once for its primary guest, including all reservation statuses. The denominator includes guests with at least one primary booking. In the supplied data, 9,990 reservations across 7,041 primary guests give an average of 1.42.
 
 After building the models, query the result in Postico or another PostgreSQL client with `select * from gold.average_reservations_per_guest;`.
 
@@ -91,3 +97,9 @@ After building the models, query the result in Postico or another PostgreSQL cli
 **Lead time** averages `arrival_date - booked_on` in days. Same-day bookings count as zero days. Reservations with a missing booking date or a booking date after arrival are excluded from the lead-time average. The table shows how many bookings contributed to each metric.
 
 After building the models, query the result in PostgreSQL with `select * from gold.monthly_reservation_metrics order by month;`.
+
+## What I would do next
+
+- If rebuilding `silver.guests` becomes slow, check how the source delivers changes to guests, emails, and phones. With reliable `updated_at` and `deleted_at` values, we could rebuild just the affected guests, including someone whose primary contact changed or was removed. If we keep receiving complete CSV extracts, we could retain the previous successful load and compare the two by ID. A missing row indicates a deletion only after we confirm the new extract is complete.
+- As booking history grows, make `silver.reservations` incremental. Use a dbt snapshot of the latest Bronze row for each reservation, including its primary guest link, to identify new and changed bookings. Rebuild the affected rows from Bronze and explicitly delete reservations that disappear from a confirmed complete extract.
+- If we need history, start with dbt snapshots for guests and reservations. Taking a snapshot after each successful load would let us see when a guest’s contact details or a reservation’s status or amount changed between loads.
